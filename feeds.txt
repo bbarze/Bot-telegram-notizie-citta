@@ -1,0 +1,12 @@
+# Un feed per riga. Prova con:  python bot.py --prova
+
+# RavennaNotizie (feed ufficiale, verificato il 24/12/2026)
+https://cdn.ravennanotizie.it/?feed=news-news24
+
+# Ravenna&Dintorni (NON verificato: se compare SALTATO, cancellalo)
+https://www.ravennaedintorni.it/feed/
+https://www.ravennaedintorni.it/rss/
+
+# RavennaToday (NON verificato: togli il # e fai una prova)
+https://www.ravennatoday.it/rss/
+https://www.ravennatoday.it/feed/
