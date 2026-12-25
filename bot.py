@@ -24,11 +24,15 @@ FILE_STORICO = CARTELLA / "storico.json"
 # Il filtro usa le categorie del feed: controlla che ogni fonte le abbia.
 CATEGORIE = set()
 
+# per questi siti tieni solo gli articoli che stanno in questa sezione
+PERCORSI = {"www.ilrestodelcarlino.it": "/ravenna/"}
+
 PRIMO_AVVIO = 3    # notizie inviate la prima volta, per ogni feed
 MAX_INVII = 15     # tetto per esecuzione; il resto parte al giro successivo
 GIORNI = 30        # dopo quanto dimenticare una notizia sparita dal feed
 PAUSA = 3          # secondi tra due messaggi (limiti di Telegram)
 AGENTE = {"User-Agent": "NotizieRavennaBot/1.0 (lettore RSS)"}
+
 
 
 def identificativo(voce):
@@ -52,6 +56,10 @@ def leggi_feed(url):
 
 
 def interessa(voce):
+    parti = urlsplit(voce["link"])
+    prefisso = PERCORSI.get(parti.netloc)
+    if prefisso and not parti.path.startswith(prefisso):
+        return False
     if not CATEGORIE:
         return True
     return any(t.get("term", "").lower() in CATEGORIE for t in voce.get("tags", []))
