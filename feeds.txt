@@ -15,9 +15,8 @@ https://www.ilrestodelcarlino.it/rss
 # Risveglio 2000
 https://risveglioduemila.it/feed/
 
-# Ravenna&Dintorni - NON FUNZIONA
-# https://www.ravennaedintorni.it/feed/
-# https://www.ravennaedintorni.it/rss/
+# Ravenna&Dintorni
+https://www.ravennaedintorni.it/feed/
 
 # RavennaToday - NON FUNZIONA
 # https://www.ravennatoday.it/rss/
