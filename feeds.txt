@@ -1,7 +1,7 @@
 # Un feed per riga. Prova con:  python bot.py --prova
 
 # RavennaNotizie
-https://cdn.ravennanotizie.it/?feed=news-news24
+https://cdn.ravennanotizie.it/feed/
 
 # Ravenna24ore
 https://www.ravenna24ore.it/feed/
