@@ -6,10 +6,18 @@ Bot che legge i feed RSS di testate locali e pubblica le novità (titolo e link)
 
 1. Circa ogni 15 minuti GitHub Actions avvia `bot.py`.
 2. Lo script legge i feed elencati in `feeds.txt`.
-3. Invia le notizie non ancora pubblicate.
-4. Salva in `storico.json` ciò che ha inviato e fa il commit nel repository.
+3. Individua le notizie non ancora pubblicate e le invia al canale Telegram.
+4. Registra ogni notizia inviata in `storico.json` e la modifica viene salvata nel repository.
 
-Al primo avvio di ogni feed vengono inviate al massimo 3 notizie. Ogni esecuzione ne invia al massimo 15; le altre partono al giro successivo.
+### Quante notizie pubblica ogni esecuzione
+
+- Ogni esecuzione invia al massimo **15 notizie** in totale, per tutti i feed. Il limite è `MAX_INVII` in `bot.py`.
+- Le notizie rimaste fuori dal limite restano da pubblicare e vengono considerate al giro successivo.
+- Al primo avvio di un feed vengono prese al massimo **3 notizie** di quel feed. Le altre notizie già presenti nel feed vengono registrate come viste, senza essere inviate. Questo limite è `PRIMO_AVVIO` in `bot.py`.
+- Gli invii successivi iniziano dalle notizie più vecchie presenti nei risultati dei feed e procedono verso le più recenti.
+- Tra un invio riuscito e il successivo il bot attende **3 secondi**, per rispettare i limiti di Telegram.
+
+Una notizia inviata con successo viene registrata in `storico.json`; in caso di errore non viene considerata pubblicata e può essere ritentata. Le esecuzioni pianificate possono partire circa ogni 15 minuti, ma GitHub Actions può ritardarle o saltarle.
 
 ## File
 
