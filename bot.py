@@ -27,12 +27,17 @@ CATEGORIE = set()
 # per questi siti tieni solo gli articoli che stanno in questa sezione
 PERCORSI = {"www.ilrestodelcarlino.it": "/ravenna/"}
 
+# un rhash per ogni sito con un template Instant View
+RHASH = {
+    "www.ilrestodelcarlino.it": "022b596e8c1af0",
+    "www.ravennanotizie.it": "e2fabc19914147",
+}
+
 PRIMO_AVVIO = 3    # notizie inviate la prima volta, per ogni feed
 MAX_INVII = 15     # tetto per esecuzione; il resto parte al giro successivo
 GIORNI = 30        # dopo quanto dimenticare una notizia sparita dal feed
 PAUSA = 3          # secondi tra due messaggi (limiti di Telegram)
 AGENTE = {"User-Agent": "NotizieRavennaBot/1.0 (lettore RSS)"}
-
 
 
 def identificativo(voce):
@@ -65,15 +70,34 @@ def interessa(voce):
     return any(t.get("term", "").lower() in CATEGORIE for t in voce.get("tags", []))
 
 
+def anteprima_iv(link):
+    """Link Instant View per i siti con un template, altrimenti None."""
+    parti = urlsplit(link)
+    host = parti.netloc
+    if host == "cdn.ravennanotizie.it":   # il template vale per www
+        host = "www.ravennanotizie.it"
+    rhash = RHASH.get(host)
+    if not rhash:
+        return None
+    originale = urlunsplit(parti._replace(netloc=host))
+    return "https://t.me/iv?" + urlencode({"url": originale, "rhash": rhash})
+
+
 def invia(token, chat, fonte, voce):
+    link = voce["link"]
     testo = (f"📰 <b>{html.escape(fonte)}</b>\n"
              f"{html.escape(voce.get('title', 'Senza titolo'))}\n\n"
-             f'<a href="{html.escape(voce["link"])}">Leggi l’articolo</a>')
+             f'<a href="{html.escape(link)}">Leggi l’articolo</a>')
+    messaggio = {"chat_id": chat, "text": testo, "parse_mode": "HTML"}
+    iv = anteprima_iv(link)
+    if iv:
+        messaggio["link_preview_options"] = {"url": iv}
+
     for _ in range(3):
         try:
             r = requests.post(
                 f"https://api.telegram.org/bot{token}/sendMessage",
-                json={"chat_id": chat, "text": testo, "parse_mode": "HTML"},
+                json=messaggio,
                 timeout=20,
             )
         except requests.RequestException as errore:
