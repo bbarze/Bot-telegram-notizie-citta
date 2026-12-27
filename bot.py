@@ -31,6 +31,7 @@ PERCORSI = {"www.ilrestodelcarlino.it": "/ravenna/"}
 RHASH = {
     "www.ilrestodelcarlino.it": "022b596e8c1af0",
     "www.ravennanotizie.it": "e2fabc19914147",
+    "www.risveglioduemila.it": "fab25c7127709e",
 }
 
 PRIMO_AVVIO = 3    # notizie inviate la prima volta, per ogni feed
