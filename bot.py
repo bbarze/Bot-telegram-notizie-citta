@@ -32,6 +32,7 @@ RHASH = {
     "www.ilrestodelcarlino.it": "022b596e8c1af0",
     "www.ravennanotizie.it": "e2fabc19914147",
     "risveglioduemila.it": "fab25c7127709e",
+    "www.ravenna24ore.it": "9c704d8cef2cc8",
 }
 
 PRIMO_AVVIO = 3    # notizie inviate la prima volta, per ogni feed
