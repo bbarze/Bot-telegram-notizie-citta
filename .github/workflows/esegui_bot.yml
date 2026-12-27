@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: notizie           # mai due esecuzioni insieme (= niente doppioni)
+  group: notizie           # mai due esecuzioni insieme
 
 jobs:
   bot:
@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}   # ultima versione del branch, con lo storico aggiornato
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -31,5 +33,23 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add storico.json
-          git diff --cached --quiet || (git commit -m "Aggiorna storico" && git pull --rebase && git push)
+          cp storico.json /tmp/mio.json
+          cat > /tmp/unisci.py <<'EOF'
+          import json
+          remoto = json.load(open("storico.json", encoding="utf-8"))
+          mio = json.load(open("/tmp/mio.json", encoding="utf-8"))
+          for feed, visti in mio.items():
+              remoto.setdefault(feed, {}).update(visti)
+          with open("storico.json", "w", encoding="utf-8") as f:
+              json.dump(remoto, f, indent=1, sort_keys=True)
+          EOF
+          for tentativo in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git reset --hard "origin/$GITHUB_REF_NAME"
+            python /tmp/unisci.py
+            git add storico.json
+            git diff --cached --quiet && exit 0
+            git commit -m "Aggiorna storico"
+            git push && exit 0
+          done
+          exit 1
